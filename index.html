@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo College help desk</title>
+<style>
+  body { margin: 0 auto; max-width: 640px; padding: 20px; font-family: system-ui, sans-serif; line-height: 1.5; background: #fff; color: #17233c; }
+  h1 { border-bottom: 4px solid #1f7a6d; padding-bottom: 8px; }
+</style>
+</head>
+<body>
+<h1>Demo College help desk</h1>
+<p>Ask about fees, exams, the library or the hostel. This is a demo with sample data.</p>
+
+<aiconnect-chat variant="inline" credit
+  system="You answer questions about Demo College. Always search the FAQ first. If the answer is not there, say you don't know."
+  suggestions='["When is the library open?", "How do I pay fees?"]'></aiconnect-chat>
+
+<script>
+  const FAQ = [
+    { topic: 'library timing', answer: 'Library is open 9 AM to 7 PM, Monday to Saturday.' },
+    { topic: 'fees payment', answer: 'Fees are paid on the student portal by the 10th of each semester start month.' },
+    { topic: 'exams', answer: 'Mid-semester exams are in week 8. End-semester exams are in week 17.' },
+    { topic: 'hostel', answer: 'Apply for a hostel room at the warden office with your admission slip.' }
+  ];
+
+  document.querySelector('aiconnect-chat').tools = {
+    async listTools() {
+      return [{
+        name: 'search_faq',
+        description: 'Search the college FAQ by topic words.',
+        inputSchema: {
+          type: 'object',
+          properties: { query: { type: 'string', description: 'Topic words, such as library or fees' } },
+          required: ['query']
+        }
+      }];
+    },
+    async callTool(name, args) {
+      if (name !== 'search_faq') throw new Error('Unknown tool ' + name);
+      const words = String(args.query).toLowerCase().split(/\s+/);
+      const hits = FAQ.filter(f => words.some(w => (f.topic + ' ' + f.answer).toLowerCase().includes(w)));
+      return JSON.stringify(hits.length ? hits : FAQ);
+    }
+  };
+</script>
+
+<!-- TensorPass site key (public) -->
+<script src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js"
+  data-site-key="tpk_2B42bV4SnGXQ96_dmeZvyX1j" defer></script>
+</body>
+</html>
